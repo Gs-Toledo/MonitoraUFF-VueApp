@@ -1,4 +1,4 @@
 export interface LoginData {
-    user: string,
-    pass: string
+  user: string
+  pass: string
 }

@@ -1,6 +1,26 @@
 # MonitoraUFF
 
-Monitoring System made with Vue3 and Vuetify
+Interface web do MonitoraUFF, feita com Vue 3 e Vuetify, para buscar, reproduzir e exportar
+gravações de várias instâncias ZoneMinder.
+
+## Arquitetura
+
+A interface fala **somente** com o backend
+[MonitoraUFF-WebAPI](https://github.com/Gs-Toledo/MonitoraUFF-WebAPI). Ela não conhece
+endereços, usuários, senhas nem tokens das instâncias ZoneMinder:
+
+- o operador se autentica no backend (`/api/auth`), e o token de sessão vai no cabeçalho
+  `Authorization` de cada requisição;
+- câmeras e gravações vêm do backend, que identifica cada câmera pelo par
+  (instância, câmera);
+- vídeo ao vivo e gravado são carregados por links assinados e temporários devolvidos pelo
+  backend, de modo que o token de sessão nunca aparece em URLs.
+
+Configure a URL do backend em `.env` (veja `.env.example`):
+
+```sh
+VITE_API_URL_MONITORA_BACKEND=https://localhost:7171/api
+```
 
 ## Recommended IDE Setup
 
