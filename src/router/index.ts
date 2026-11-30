@@ -57,13 +57,21 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
-  const isAuthenticated = store.getters.isAuthenticated
-  if (to.matched.some((record) => record.meta.requiresAuth) && !isAuthenticated) {
-    next('/')
-  } else {
-    next()
+router.beforeEach(async (to) => {
+  if (!to.matched.some((record) => record.meta.requiresAuth) || store.getters.isAuthenticated) {
+    return true
   }
+
+  // Sessão expirada, mas renovável: renova antes de exigir novo login.
+  if (store.state.refresh_token) {
+    try {
+      await store.dispatch('refreshToken')
+      return true
+    } catch {
+      // segue para o login
+    }
+  }
+  return '/login'
 })
 
 export default router

@@ -34,18 +34,21 @@
 
 <script>
 import { formatToBrazilDate } from '@/utils/formatUtils'
-import { parseISO, startOfDay, endOfDay, isSameDay, addSeconds } from 'date-fns'
+import { parseISO, startOfDay, endOfDay, addSeconds, format } from 'date-fns'
 
 export default {
   emits: ['update-dates'],
   props: {
-    events: { type: Array, default: () => [] }
+    events: {
+      type: /** @type {import('vue').PropType<import('@/@types/Monitora').Recording[]>} */ (Array),
+      default: () => []
+    }
   },
   data() {
     return {
       dragging: false,
       scrubOutputPosition: 275,
-      selectedDate: '2025-06-01',
+      selectedDate: format(new Date(), 'yyyy-MM-dd'),
       startTime: null,
       endTime: null,
       selectedTime: null,
@@ -83,12 +86,13 @@ export default {
     processEvents() {
       if (!this.startTime) return
 
+      // Gravações (do backend) que se sobrepõem ao dia exibido
       this.eventMarkers = this.events
-        .filter((event) => isSameDay(parseISO(event.Event.StartDateTime), this.startTime))
-        .map((event) => ({
-          start: parseISO(event.Event.StartDateTime),
-          end: parseISO(event.Event.EndDateTime)
+        .map((recording) => ({
+          start: parseISO(recording.startTime),
+          end: parseISO(recording.endTime)
         }))
+        .filter((marker) => marker.start <= this.endTime && marker.end >= this.startTime)
 
       this.drawTimeline()
     },
